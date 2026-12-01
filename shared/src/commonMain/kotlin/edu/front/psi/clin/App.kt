@@ -1,23 +1,10 @@
 package edu.front.psi.clin
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Psychology
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -26,236 +13,436 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.material.icons.filled.ChevronRight
-
-private val Branco = Color.White
-val CremeCampo = Color(0xFFF6F3EC)
-val VerdeClinica = Color(0xFF3B5760)
-
-private data class MenuItem(
-    val nome: String,
-    val icone: String,
-    val tela: String
-)
-
-@Composable
-private fun MenuCard(
-    item: MenuItem,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
-            .shadow(
-                elevation = 4.dp,
-                shape = RoundedCornerShape(12.dp)
-            )
-            .background(
-                CremeCampo,
-                RoundedCornerShape(12.dp)
-            )
-            .height(70.dp)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.Center
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (item.icone == "pessoa") {
-                Icon(
-                    imageVector = Icons.Filled.Person,
-                    contentDescription = item.nome,
-                    tint = VerdeClinica
-                )
-            } else if (item.icone == "agenda") {
-                Icon(
-                    imageVector = Icons.Filled.DateRange,
-                    contentDescription = item.nome,
-                    tint = VerdeClinica
-                )
-            } else {
-                Icon(
-                    imageVector = Icons.Filled.Description,
-                    contentDescription = item.nome,
-                    tint = VerdeClinica
-                )
-            }
-
-            Text(
-            text = item.nome,
-            color = VerdeClinica,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier
-                .weight(1f)
-                .padding(start = 12.dp)
-        )
-
-        Icon(
-            imageVector = Icons.Filled.ChevronRight,
-            contentDescription = "Abrir formulário",
-            tint = VerdeClinica
-        )
-        }
-    }
-}
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.ui.NavDisplay
+import com.psiclin.front.ui.screens.auth.LoginScreen
+import com.psiclin.front.ui.screens.auth.RegistroScreen
+import edu.front.psi.clin.navigation.AgendaRotas
+import edu.front.psi.clin.navigation.EvolucaoClinicaRotas
+import edu.front.psi.clin.navigation.ProntuarioRotas
+import edu.front.psi.clin.navigation.Route
+import edu.front.psi.clin.security.PermissoesAcesso
+import edu.front.psi.clin.ui.componentes.MenuLateral
+import edu.front.psi.clin.ui.componentes.NotificacaoFlutuante
+import edu.front.psi.clin.ui.screens.DashboardTela
+import edu.front.psi.clin.ui.screens.agenda.AgendaScreen
+import edu.front.psi.clin.ui.screens.bloqueioAgenda.BloqueioAgendaScreen
+import edu.front.psi.clin.ui.screens.convenio.ConvenioScreen
+import edu.front.psi.clin.ui.screens.evolucaoClinica.EvolucaoClinicaScreen
+import edu.front.psi.clin.ui.screens.funcionario.FuncionarioScreen
+import edu.front.psi.clin.ui.screens.horarioDisponivel.HorarioDisponivelScreen
+import edu.front.psi.clin.ui.screens.paciente.PacienteScreen
+import edu.front.psi.clin.ui.screens.pagamento.PagamentoScreen
+import edu.front.psi.clin.ui.screens.prontuario.ProntuarioScreen
+import edu.front.psi.clin.ui.screens.psicologo.PsicologoScreen
+import edu.front.psi.clin.ui.screens.recepcionista.RecepcionistaScreen
+import edu.front.psi.clin.ui.screens.salaAtendimento.SalaAtendimentoScreen
+import edu.front.psi.clin.ui.screens.tipoAtendimento.TipoAtendimentoScreen
+import edu.front.psi.clin.ui.theme.Branco
+import edu.front.psi.clin.ui.theme.PsiClinTheme
+import edu.front.psi.clin.ui.theme.VerdeClinica
+import edu.front.psi.clin.ui.viewmodel.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun App() {
-    val tela = remember { mutableStateOf("menu") }
+    val scope = rememberCoroutineScope()
 
-    MaterialTheme(
-        colorScheme = lightColorScheme(
-            primary = VerdeClinica,
-            onPrimary = Color.White
-        )
-    ) {
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    title = {
-                        Text(
-                            text = "Clínica de Psicologia",
-                            color = Color.White
-                        )
-                    },
-                    navigationIcon = {
-                        IconButton(
-                            onClick = {
-                                tela.value = "menu"
-                            }
-                        ) {
-                            Icon(
-                                imageVector = if (tela.value == "menu") {
-                                    Icons.Filled.Psychology
-                                } else {
-                                    Icons.AutoMirrored.Filled.ArrowBack
-                                },
-                                contentDescription = if (tela.value == "menu") {
-                                    "Menu"
-                                } else {
-                                    "Voltar"
-                                },
-                                tint = Color.White
-                            )
+    val principalVm: PrincipalViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer { PrincipalViewModel(scope) }
+        }
+    )
+
+    if (!principalVm.autenticado) {
+        var telaAuth by remember { mutableStateOf<Route>(Route.Login) }
+        PsiClinTheme {
+            when (telaAuth) {
+                Route.Registro -> RegistroScreen(
+                    onNavigate = { rota -> telaAuth = rota }
+                )
+                else -> LoginScreen(
+                    onNavigate = { rota ->
+                        if (rota == Route.Registro) {
+                            telaAuth = Route.Registro
+                        } else {
+                            principalVm.definirRotaRaiz(rota)
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = VerdeClinica
-                    )
+                    onLogin = principalVm::login,
+                    isLoading = principalVm.autenticando,
+                    errorMessage = principalVm.erroLogin
                 )
-            },
-            containerColor = Branco
-        ) { contentPadding ->
+            }
+        }
+        return
+    }
 
-            if (tela.value == "menu") {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(contentPadding)
-                        .verticalScroll(rememberScrollState())
-                        .padding(vertical = 8.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(
-                            start = 16.dp,
-                            end = 16.dp,
-                            top = 16.dp,
-                            bottom = 8.dp
-                        )
-                    ) {
-                        Text(
-                            text = "Selecione um formulário",
-                            color = VerdeClinica,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 22.sp
-                        )
+    var pacienteSelecionadoNome by remember { mutableStateOf("") }
 
-                        Text(
-                            text = "Escolha uma das opções abaixo para cadastrar ou gerenciar as informações da clínica.",
-                            color = VerdeClinica,
-                            fontSize = 14.sp
-                        )
-                    }
+    val pacienteVm: PacienteViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer {
+                PacienteViewModel(
+                    mandarMensagem = { msg -> principalVm.mostrarNotificacao(msg) }
+                )
+            }
+        }
+    )
 
-                    val itensMenu = listOf(
-                        MenuItem("Cadastrar Paciente", "pessoa", "paciente"),
-                        MenuItem("Cadastrar Funcionário", "pessoa", "funcionario"),
-                        MenuItem("Cadastrar Convênio", "documento", "convenio"),
-                        MenuItem("Cadastrar Horário Disponível", "agenda", "horario"),
-                        MenuItem("Cadastrar Agenda", "agenda", "agenda"),
-                        MenuItem("Bloqueio de Agenda", "agenda", "bloqueio"),
-                        MenuItem("Cadastrar Psicólogo", "pessoa", "psicologo"),
-                        MenuItem("Cadastrar Recepcionista", "pessoa", "recepcionista"),
-                        MenuItem("Cadastrar Tipo de Atendimento", "documento", "tipo"),
-                       MenuItem("Cadastrar Pagamento", "documento", "pagamento"),
-                        MenuItem("Cadastrar Prontuário", "documento", "prontuario"),
-                        MenuItem("Cadastrar Sala de Atendimento", "documento", "sala"),
-                        MenuItem("Cadastrar Evolução Clínica", "documento", "evolucao"),
-                    )
+    val pagamentoVm: PagamentoViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer {
+                PagamentoViewModel(
+                    mandarMensagem = { msg -> principalVm.mostrarNotificacao(msg) }
+                )
+            }
+        }
+    )
 
-                    for (item in itensMenu) {
-                        MenuCard(
-                            item = item,
-                            onClick = {
-                                tela.value = item.tela
+    val convenioVm: ConvenioViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer {
+                ConvenioViewModel(
+                    mandarMensagem = { msg -> principalVm.mostrarNotificacao(msg) }
+                )
+            }
+        }
+    )
+
+    val funcionarioVm: FuncionarioViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer {
+                FuncionarioViewModel(
+                    mandarMensagem = { msg -> principalVm.mostrarNotificacao(msg) }
+                )
+            }
+        }
+    )
+
+    val horarioVm: HorarioDisponivelViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer {
+                HorarioDisponivelViewModel(
+                    mandarMensagem = { msg -> principalVm.mostrarNotificacao(msg) }
+                )
+            }
+        }
+    )
+
+    val salaVm: SalaAtendimentoViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer {
+                SalaAtendimentoViewModel(
+                    mandarMensagem = { msg -> principalVm.mostrarNotificacao(msg) }
+                )
+            }
+        }
+    )
+
+    val tipoVm: TipoAtendimentoViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer {
+                TipoAtendimentoViewModel(
+                    mandarMensagem = { msg -> principalVm.mostrarNotificacao(msg) }
+                )
+            }
+        }
+    )
+
+    val bloqueioVm: BloqueioAgendaViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer {
+                BloqueioAgendaViewModel(
+                    mandarMensagem = { msg -> principalVm.mostrarNotificacao(msg) }
+                )
+            }
+        }
+    )
+
+    val evolucaoVm: EvolucaoClinicaViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer {
+                EvolucaoClinicaViewModel(
+                    mandarMensagem = { msg -> principalVm.mostrarNotificacao(msg) }
+                )
+            }
+        }
+    )
+
+    val prontuarioVm: ProntuarioViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer {
+                ProntuarioViewModel(
+                    mandarMensagem = { msg -> principalVm.mostrarNotificacao(msg) }
+                )
+            }
+        }
+    )
+
+    val recepcionistaVm: RecepcionistaViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer {
+                RecepcionistaViewModel(
+                    mandarMensagem = { msg -> principalVm.mostrarNotificacao(msg) }
+                )
+            }
+        }
+    )
+
+    val psicologoVm: PsicologoViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer {
+                PsicologoViewModel(
+                    mandarMensagem = { msg -> principalVm.mostrarNotificacao(msg) }
+                )
+            }
+        }
+    )
+
+    val agendaVm: AgendaViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer {
+                AgendaViewModel(
+                    mandarMensagem = { msg -> principalVm.mostrarNotificacao(msg) }
+                )
+            }
+        }
+    )
+
+    val dashboardVm: DashboardViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer {
+                DashboardViewModel(
+                    mandarMensagem = { msg -> principalVm.mostrarNotificacao(msg) }
+                )
+            }
+        }
+    )
+
+    val rotaAtual = principalVm.backstack.lastOrNull() ?: Route.Dashboard
+    val rotaPermitida = PermissoesAcesso.podeAcessarRota(principalVm.role, rotaAtual)
+
+    val conteudoInterno: @Composable (PaddingValues) -> Unit = { contentPadding ->
+        if (!rotaPermitida) {
+            LaunchedEffect(rotaAtual, principalVm.role) {
+                principalVm.mostrarNotificacao("Acesso negado para este perfil.")
+                principalVm.definirRotaRaiz(Route.Dashboard)
+            }
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("Acesso não autorizado")
+            }
+        } else {
+            NavDisplay(
+                backStack = principalVm.backstack,
+                onBack = principalVm::voltar,
+                entryProvider = entryProvider {
+                    entry<Route.Dashboard> {
+                        DashboardTela(
+                            innerPadding = contentPadding,
+                            vm = dashboardVm,
+                            onNavegar = { rota ->
+                                if (rota == Route.Paciente) {
+                                    pacienteVm.novoPaciente()
+                                } else if (rota == Route.Agenda) {
+                                    agendaVm.backStack.clear()
+                                    agendaVm.backStack.add(AgendaRotas.Listagem)
+                                }
+                                principalVm.navegarPara(rota)
+                            },
+                            onAgendarConsulta = {
+                                agendaVm.novoAgendamento()
+                                principalVm.navegarPara(Route.Agenda)
                             }
                         )
                     }
-                }
-            } else {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(contentPadding)
-                        .verticalScroll(rememberScrollState())
-                        .padding(16.dp)
-                ) {
-                    if (tela.value == "paciente") {
-                        PacienteFormulario()
-                    } else if (tela.value == "evolucao") {
-                        EvolucaoClinicaFormulario()
-                    } else if (tela.value == "convenio") {
-                        ConvenioFormulario()
-                    } else if (tela.value == "funcionario") {
-                        FuncionarioFormulario()
-                    } else if (tela.value == "agenda") {
-                        AgendaFormulario()
-                    } else if (tela.value == "bloqueio") {
-                        BloqueioAgendaFormulario()
-                    }  else if (tela.value == "horario") {
-                        HorarioDisponivelFormulario()
-                    } else if (tela.value == "psicologo") {
-                        PsicologoFormulario()
-                    } else if (tela.value == "recepcionista") {
-                        RecepcionistaFormulario()
-                    } else if (tela.value == "tipo") {
-                        TipoAtendimentoFormulario()
-                    } else if (tela.value == "prontuario") {
-                        ProntuarioFormulario()
-                    } else if (tela.value == "sala") {
-                        SalaAtendimentoFormulario()
-                    } else if (tela.value == "pagamento") {
-                        PagamentoFormulario()
+
+                    entry<Route.Paciente> {
+                        PacienteScreen(
+                            innerPadding = contentPadding,
+                            vm = pacienteVm,
+                            onNavegarParaProntuario = { paciente ->
+                                pacienteSelecionadoNome = paciente.nome
+                                prontuarioVm.selecionarPaciente(paciente)
+                                prontuarioVm.backStack.clear()
+                                prontuarioVm.backStack.add(ProntuarioRotas.Listagem)
+                                principalVm.navegarPara(Route.Prontuario)
+                            },
+                            onNavegarParaEvolucao = { paciente ->
+                                pacienteSelecionadoNome = paciente.nome
+                                evolucaoVm.selecionarPaciente(paciente)
+                                evolucaoVm.backStack.clear()
+                                evolucaoVm.backStack.add(EvolucaoClinicaRotas.Listagem)
+                                principalVm.navegarPara(Route.EvolucaoClinica)
+                            },
+                            onVoltarModulo = principalVm::voltar
+                        )
                     }
 
+                    entry<Route.Pagamento> {
+                        PagamentoScreen(
+                            innerPadding = contentPadding,
+                            vm = pagamentoVm,
+                            onVoltarModulo = principalVm::voltar
+                        )
+                    }
 
+                    entry<Route.Convenio> {
+                        ConvenioScreen(
+                            innerPadding = contentPadding,
+                            vm = convenioVm,
+                            onVoltarModulo = principalVm::voltar
+                        )
+                    }
+
+                    entry<Route.HorarioDisponivel> {
+                        HorarioDisponivelScreen(
+                            innerPadding = contentPadding,
+                            vm = horarioVm,
+                            onVoltarModulo = principalVm::voltar
+                        )
+                    }
+
+                    entry<Route.SalaAtendimento> {
+                        SalaAtendimentoScreen(
+                            innerPadding = contentPadding,
+                            vm = salaVm,
+                            onVoltarModulo = principalVm::voltar
+                        )
+                    }
+
+                    entry<Route.TipoAtendimento> {
+                        TipoAtendimentoScreen(
+                            innerPadding = contentPadding,
+                            vm = tipoVm,
+                            onVoltarModulo = principalVm::voltar
+                        )
+                    }
+
+                    entry<Route.BloqueioAgenda> {
+                        BloqueioAgendaScreen(
+                            innerPadding = contentPadding,
+                            vm = bloqueioVm,
+                            onVoltarModulo = principalVm::voltar
+                        )
+                    }
+
+                    entry<Route.EvolucaoClinica> {
+                        EvolucaoClinicaScreen(
+                            innerPadding = contentPadding,
+                            vm = evolucaoVm,
+                            onVoltar = principalVm::voltar,
+                            nomePaciente = pacienteSelecionadoNome.ifEmpty { "Paciente" }
+                        )
+                    }
+
+                    entry<Route.Prontuario> {
+                        ProntuarioScreen(
+                            innerPadding = contentPadding,
+                            vm = prontuarioVm,
+                            onVoltar = principalVm::voltar,
+                            nomePaciente = pacienteSelecionadoNome.ifEmpty { "Paciente" }
+                        )
+                    }
+
+                    entry<Route.Recepcionista> {
+                        RecepcionistaScreen(
+                            innerPadding = contentPadding,
+                            vm = recepcionistaVm,
+                            onVoltarModulo = principalVm::voltar
+                        )
+                    }
+
+                    entry<Route.Funcionario> {
+                        FuncionarioScreen(
+                            innerPadding = contentPadding,
+                            vm = funcionarioVm,
+                            onVoltarModulo = principalVm::voltar
+                        )
+                    }
+
+                    entry<Route.Psicologo> {
+                        PsicologoScreen(
+                            innerPadding = contentPadding,
+                            vm = psicologoVm,
+                            onVoltarModulo = principalVm::voltar
+                        )
+                    }
+
+                    entry<Route.Agenda> {
+                        AgendaScreen(
+                            innerPadding = contentPadding,
+                            vm = agendaVm,
+                            onVoltarModulo = principalVm::voltar
+                        )
+                    }
                 }
+            )
+        }
+    }
+
+    PsiClinTheme {
+        Box(modifier = Modifier.fillMaxSize()) {
+            MenuLateral(
+                viewModel = principalVm,
+                telaAtual = if (rotaPermitida) rotaAtual else Route.Dashboard,
+                onNavigate = { novaRota ->
+                    if (novaRota == Route.Login) {
+                        principalVm.logout()
+                    } else if (!PermissoesAcesso.podeAcessarRota(principalVm.role, novaRota)) {
+                        principalVm.mostrarNotificacao("Acesso negado para este perfil.")
+                    } else {
+                        principalVm.abrirModulo(novaRota)
+                    }
+                }
+            ) {
+                Scaffold(
+                    topBar = {
+                        TopAppBar(
+                            title = {
+                                Text(
+                                    text = "PsiClin",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    color = Branco
+                                )
+                            },
+                            navigationIcon = {
+                                IconButton(onClick = { principalVm.abrirGaveta() }) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Menu,
+                                        contentDescription = "Abrir Menu Lateral",
+                                        tint = Branco
+                                    )
+                                }
+                            },
+                            colors = TopAppBarDefaults.topAppBarColors(
+                                containerColor = VerdeClinica
+                            )
+                        )
+                    },
+                    containerColor = Branco,
+                    content = conteudoInterno
+                )
             }
+
+            NotificacaoFlutuante(
+                mensagem = principalVm.mensagemNotificacao
+            )
         }
     }
 }

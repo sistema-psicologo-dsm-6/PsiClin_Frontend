@@ -1,0 +1,188 @@
+package edu.front.psi.clin.ui.viewmodel
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.navigation3.runtime.NavBackStack
+import edu.front.psi.clin.api.RecepcionistaAPI
+import edu.front.psi.clin.api.SessionManager
+import edu.front.psi.clin.api.httpClientManager
+import edu.front.psi.clin.api.mensagemParaUsuario
+import edu.front.psi.clin.model.Recepcionista
+import edu.front.psi.clin.navigation.RecepcionistaRotas
+import edu.front.psi.clin.security.PermissoesAcesso
+import edu.front.psi.clin.security.RecursoSistema
+import edu.front.psi.clin.ui.componentes.CampoValidado
+import edu.front.psi.clin.utils.MaskUtils
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+
+class RecepcionistaViewModel(
+    private val mandarMensagem: (String) -> Unit
+) : ViewModel() {
+
+    private val httpClient = httpClientManager()
+    private val recepcionistaApi = RecepcionistaAPI(httpClient)
+
+    private val _recepcionistas = MutableStateFlow<List<Recepcionista>>(emptyList())
+
+    private val _filtro = MutableStateFlow("")
+    val filtro = _filtro.asStateFlow()
+
+    var salvando by mutableStateOf(false)
+        private set
+
+    init {
+        if (PermissoesAcesso.podeAcessar(SessionManager.role, RecursoSistema.RECEPCIONISTAS)) {
+            viewModelScope.launch {
+                try {
+                    _recepcionistas.value = recepcionistaApi.carregar()
+                } catch (e: Exception) {
+                    mandarMensagem(e.mensagemParaUsuario("Erro ao carregar recepcionistas do servidor"))
+                }
+            }
+        }
+    }
+
+    fun atualizarFiltro(novoFiltro: String) {
+        _filtro.value = novoFiltro
+    }
+
+    val recepcionistasFiltrados = combine(_recepcionistas, _filtro) { recepcionistas, filtro ->
+        if (filtro.isEmpty()) {
+            recepcionistas
+        } else {
+            recepcionistas.filter {
+                it.nome.contains(filtro, ignoreCase = true) ||
+                    it.cpf.contains(filtro, ignoreCase = true) ||
+                    it.setor.contains(filtro, ignoreCase = true)
+            }
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val backStack = NavBackStack<RecepcionistaRotas>(
+        RecepcionistaRotas.Listagem
+    )
+
+    val id = mutableStateOf("")
+    val nome = CampoValidado()
+    val cpf = CampoValidado(formatador = { MaskUtils.aplicarMascaraCpf(it) })
+    val email = CampoValidado(
+        validadorExtra = { MaskUtils.validarEmail(it) },
+        mensagemErroPersonalizada = "E-mail inválido"
+    )
+    val telefone = CampoValidado(formatador = { MaskUtils.aplicarMascaraTelefone(it) })
+    val senha = CampoValidado()
+    val setor = CampoValidado()
+    val ativo = CampoValidado("true")
+
+    fun salvar() {
+        if (salvando) return
+
+        val v1 = nome.validar()
+        val v2 = cpf.validar()
+        val v3 = email.validar()
+        val v4 = telefone.validar()
+        val v5 = id.value.isNotEmpty() || senha.validar()
+        val v6 = setor.validar()
+        val v7 = ativo.validar()
+
+        if (!(v1 && v2 && v3 && v4 && v5 && v6 && v7)) {
+            mandarMensagem("Preencha todos os campos obrigatórios.")
+            return
+        }
+
+        viewModelScope.launch {
+            salvando = true
+            try {
+                val idAtual = id.value.toLongOrNull()
+                val registroAtual = _recepcionistas.value.firstOrNull { it.id == idAtual }
+
+                val recepcionista = Recepcionista(
+                    id = idAtual,
+                    nome = nome.valor.value,
+                    cpf = cpf.valor.value,
+                    email = email.valor.value,
+                    telefone = telefone.valor.value,
+                    senha = senha.valor.value.takeIf { it.isNotEmpty() },
+                    setor = setor.valor.value,
+                    ativo = ativo.valor.value.toBooleanStrictOrNull() ?: true,
+                    dataCadastro = registroAtual?.dataCadastro,
+                    role = registroAtual?.role
+                )
+
+                if (id.value.isEmpty()) {
+                    recepcionistaApi.salvar(recepcionista)
+                } else {
+                    val idNumber = id.value.toLong()
+                    recepcionistaApi.atualizar(idNumber, recepcionista)
+                }
+
+                _recepcionistas.value = recepcionistaApi.carregar()
+
+                val mensagemSucesso = if (id.value.isEmpty()) {
+                    "Recepcionista salva com sucesso!"
+                } else {
+                    "Recepcionista atualizada com sucesso!"
+                }
+
+                mandarMensagem(mensagemSucesso)
+                limparCampos()
+
+                backStack.clear()
+                backStack.add(RecepcionistaRotas.Listagem)
+            } catch (e: Exception) {
+                mandarMensagem(e.mensagemParaUsuario("Erro ao salvar"))
+            } finally {
+                salvando = false
+            }
+        }
+    }
+
+    fun apagar(recepcionista: Recepcionista) {
+        viewModelScope.launch {
+            try {
+                recepcionistaApi.apagar(recepcionista)
+                _recepcionistas.value = recepcionistaApi.carregar()
+                mandarMensagem("Recepcionista apagada com sucesso!")
+            } catch (e: Exception) {
+                mandarMensagem(e.mensagemParaUsuario("Erro ao apagar"))
+            }
+        }
+    }
+
+    fun novaRecepcionista() {
+        if (backStack.lastOrNull() != RecepcionistaRotas.Formulario) {
+            backStack.add(RecepcionistaRotas.Formulario)
+        }
+        id.value = ""
+        limparCampos()
+    }
+
+    fun editar(recepcionista: Recepcionista) {
+        if (backStack.lastOrNull() != RecepcionistaRotas.Formulario) {
+            backStack.add(RecepcionistaRotas.Formulario)
+        }
+        id.value = recepcionista.id?.toString() ?: ""
+        limparCampos()
+        nome.definir(recepcionista.nome)
+        cpf.definir(recepcionista.cpf)
+        email.definir(recepcionista.email)
+        telefone.definir(recepcionista.telefone)
+        senha.definir("")
+        setor.definir(recepcionista.setor)
+        ativo.definir(recepcionista.ativo.toString())
+    }
+
+    fun limparCampos() {
+        nome.limpar()
+        cpf.limpar()
+        email.limpar()
+        telefone.limpar()
+        senha.limpar()
+        setor.limpar()
+        ativo.definir("true")
+    }
+}
