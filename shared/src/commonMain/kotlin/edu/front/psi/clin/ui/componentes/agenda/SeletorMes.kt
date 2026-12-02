@@ -10,8 +10,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import edu.front.psi.clin.ui.theme.*
 import edu.front.psi.clin.utils.nomesDosMeses
-import frontpsiclinic.shared.generated.resources.Res
-import frontpsiclinic.shared.generated.resources.keyboard_arrow_down
+import psiclin_frontend.shared.generated.resources.Res
+import psiclin_frontend.shared.generated.resources.keyboard_arrow_down
 import org.jetbrains.compose.resources.painterResource
 
 @Composable

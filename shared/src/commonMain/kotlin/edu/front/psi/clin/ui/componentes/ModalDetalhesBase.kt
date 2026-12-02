@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
 import edu.front.psi.clin.ui.theme.Branco
 import edu.front.psi.clin.ui.theme.TextoSecundario
 import edu.front.psi.clin.ui.theme.VerdeClinica
-import frontpsiclinic.shared.generated.resources.*
+import psiclin_frontend.shared.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
 
 @Composable

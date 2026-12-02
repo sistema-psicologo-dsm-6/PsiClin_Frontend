@@ -13,9 +13,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.verticalScroll
 import edu.front.psi.clin.ui.theme.Branco
 import org.jetbrains.compose.resources.painterResource
-import frontpsiclinic.shared.generated.resources.Res
-import frontpsiclinic.shared.generated.resources.fundoAndroid
-import frontpsiclinic.shared.generated.resources.fundo_login
+import psiclin_frontend.shared.generated.resources.Res
+import psiclin_frontend.shared.generated.resources.fundoAndroid
+import psiclin_frontend.shared.generated.resources.fundo_login
 
 @Composable
 fun AuthLayout(

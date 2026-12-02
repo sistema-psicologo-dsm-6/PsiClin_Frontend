@@ -14,7 +14,7 @@ import edu.front.psi.clin.ui.componentes.*
 import edu.front.psi.clin.ui.theme.TextoPrincipal
 import edu.front.psi.clin.ui.viewmodel.ProntuarioViewModel
 import edu.front.psi.clin.utils.formatarDataIsoParaBrasileira
-import frontpsiclinic.shared.generated.resources.*
+import psiclin_frontend.shared.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
@@ -77,6 +77,7 @@ fun ProntuarioListagem(
                     CardExpansivelBase(
                         tituloTopo = dataAbertura,
                         tituloPrincipal = item.queixaPrincipal,
+                        tituloSecundario = "Status: ${item.status.rotulo}",
                         isExpandido = isExpansivel,
                         onClickToggle = {
                             itemExpandidoId = if (isExpansivel) null else item.id
@@ -84,8 +85,6 @@ fun ProntuarioListagem(
                         onEditarClick = { vm.editar(item) },
                         onExcluirClick = { itemParaExcluir = item }
                     ) {
-                        LinhaDetalheCard(rotulo = "Status: ", valor = item.status.rotulo)
-
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,

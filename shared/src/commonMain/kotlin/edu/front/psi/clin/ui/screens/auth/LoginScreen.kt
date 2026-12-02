@@ -18,9 +18,9 @@ import edu.front.psi.clin.ui.theme.Branco
 import edu.front.psi.clin.ui.theme.TextoPrincipal
 import edu.front.psi.clin.ui.theme.TextoSecundario
 import edu.front.psi.clin.ui.theme.VerdeClinica
-import frontpsiclinic.shared.generated.resources.Res
-import frontpsiclinic.shared.generated.resources.visibility
-import frontpsiclinic.shared.generated.resources.visibility_off
+import psiclin_frontend.shared.generated.resources.Res
+import psiclin_frontend.shared.generated.resources.visibility
+import psiclin_frontend.shared.generated.resources.visibility_off
 import org.jetbrains.compose.resources.painterResource
 
 @Composable

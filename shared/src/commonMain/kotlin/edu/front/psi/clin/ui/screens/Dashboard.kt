@@ -21,7 +21,7 @@ import edu.front.psi.clin.ui.componentes.dashboard.CardConsultaHoje
 import edu.front.psi.clin.ui.componentes.dashboard.CardMetrica
 import edu.front.psi.clin.ui.theme.*
 import edu.front.psi.clin.ui.viewmodel.DashboardViewModel
-import frontpsiclinic.shared.generated.resources.*
+import psiclin_frontend.shared.generated.resources.*
 import kotlinx.coroutines.delay
 
 @Composable

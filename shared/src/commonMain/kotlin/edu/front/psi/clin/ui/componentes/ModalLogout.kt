@@ -2,14 +2,11 @@ package edu.front.psi.clin.ui.componentes
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import edu.front.psi.clin.ui.theme.Branco
@@ -17,15 +14,16 @@ import edu.front.psi.clin.ui.theme.BotaoExcluir
 import edu.front.psi.clin.ui.theme.TextoPrincipal
 import edu.front.psi.clin.ui.theme.TextoSecundario
 import org.jetbrains.compose.resources.painterResource
-import frontpsiclinic.shared.generated.resources.*
+import psiclin_frontend.shared.generated.resources.*
 
 @Composable
-fun AppDeleteModal(
-    title: String,
-    message: String,
+fun ModalLogout(
+    titulo: String,
+    mensagem: String,
+    textoBotaoConfirmar: String = "Sair",
+    corBotaoConfirmar: Color = BotaoExcluir,
     onDismiss: () -> Unit,
-    onConfirm: () -> Unit,
-    confirmText: String = "Excluir"
+    onConfirm: () -> Unit
 ) {
     Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -42,7 +40,7 @@ fun AppDeleteModal(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = title,
+                        text = titulo,
                         style = MaterialTheme.typography.titleLarge,
                         color = TextoPrincipal
                     )
@@ -61,7 +59,7 @@ fun AppDeleteModal(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = message,
+                    text = mensagem,
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextoSecundario
                 )
@@ -69,9 +67,9 @@ fun AppDeleteModal(
                 Spacer(modifier = Modifier.height(32.dp))
 
                 BotaoPadrao(
-                    texto = confirmText,
+                    texto = textoBotaoConfirmar,
                     onClick = onConfirm,
-                    containerColor = BotaoExcluir,
+                    containerColor = corBotaoConfirmar,
                     contentColor = Branco,
                     modifier = Modifier
                         .fillMaxWidth()
