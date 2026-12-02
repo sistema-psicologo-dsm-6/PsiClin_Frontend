@@ -108,5 +108,5 @@ dependencies {
 
 compose.resources {
     publicResClass = true
-    packageOfResClass = "frontpsiclinic.shared.generated.resources"
+    packageOfResClass = "psiclin_frontend.shared.generated.resources"
 }
