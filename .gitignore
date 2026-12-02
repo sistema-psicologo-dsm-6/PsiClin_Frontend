@@ -4,7 +4,9 @@
 **/build/
 xcuserdata
 !src/**/build/
+!/buildSrc/src/main/java/edu/front/psi/build/
 local.properties
+.env
 .idea
 .DS_Store
 captures
@@ -17,3 +19,5 @@ captures
 !*.xcworkspace/contents.xcworkspacedata
 **/xcshareddata/WorkspaceSettings.xcsettings
 node_modules/
+kotlin-js-store/
+
