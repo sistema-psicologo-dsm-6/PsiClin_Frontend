@@ -1,0 +1,45 @@
+package edu.front.psi.clin.api
+
+import edu.front.psi.clin.model.Convenio
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.request.*
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
+
+class ConvenioAPI(private val httpClient: HttpClient) {
+    private val endPoint = "/convenios"
+    private val token
+        get() = SessionManager.token
+
+    suspend fun carregar(): List<Convenio> =
+        httpClient.get(endPoint) {
+            bearerAuth(token)
+        }.body()
+
+    suspend fun salvar(convenio: Convenio) {
+        val response = httpClient.post(endPoint) {
+            bearerAuth(token)
+            contentType(ContentType.Application.Json)
+            setBody(convenio)
+        }
+        response.lancarErroSeNecessario()
+    }
+
+    suspend fun atualizar(id: Long, convenio: Convenio) {
+        val response = httpClient.put("$endPoint/$id") {
+            bearerAuth(token)
+            contentType(ContentType.Application.Json)
+            setBody(convenio)
+        }
+        response.lancarErroSeNecessario()
+    }
+
+    suspend fun apagar(convenio: Convenio) {
+        val id = requireNotNull(convenio.id) { "Convênio sem identificador não pode ser excluído." }
+        val response = httpClient.delete("$endPoint/$id/inativar") {
+            bearerAuth(token)
+        }
+        response.lancarErroSeNecessario()
+    }
+}

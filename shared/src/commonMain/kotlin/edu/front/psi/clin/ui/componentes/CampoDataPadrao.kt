@@ -15,7 +15,7 @@ import edu.front.psi.clin.ui.theme.TextoErro
 import edu.front.psi.clin.ui.theme.TextoPrincipal
 import edu.front.psi.clin.ui.theme.VerdeClinica
 import edu.front.psi.clin.utils.formatarDataIsoParaBrasileira
-import frontpsiclinic.shared.generated.resources.*
+import psiclin_frontend.shared.generated.resources.*
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.LocalDate

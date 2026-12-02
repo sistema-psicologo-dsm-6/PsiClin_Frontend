@@ -2,11 +2,14 @@ package edu.front.psi.clin.ui.componentes
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import edu.front.psi.clin.ui.theme.Branco
@@ -14,16 +17,15 @@ import edu.front.psi.clin.ui.theme.BotaoExcluir
 import edu.front.psi.clin.ui.theme.TextoPrincipal
 import edu.front.psi.clin.ui.theme.TextoSecundario
 import org.jetbrains.compose.resources.painterResource
-import frontpsiclinic.shared.generated.resources.*
+import psiclin_frontend.shared.generated.resources.*
 
 @Composable
-fun ModalLogout(
-    titulo: String,
-    mensagem: String,
-    textoBotaoConfirmar: String = "Sair",
-    corBotaoConfirmar: Color = BotaoExcluir,
+fun AppDeleteModal(
+    title: String,
+    message: String,
     onDismiss: () -> Unit,
-    onConfirm: () -> Unit
+    onConfirm: () -> Unit,
+    confirmText: String = "Excluir"
 ) {
     Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -40,7 +42,7 @@ fun ModalLogout(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = titulo,
+                        text = title,
                         style = MaterialTheme.typography.titleLarge,
                         color = TextoPrincipal
                     )
@@ -59,7 +61,7 @@ fun ModalLogout(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = mensagem,
+                    text = message,
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextoSecundario
                 )
@@ -67,9 +69,9 @@ fun ModalLogout(
                 Spacer(modifier = Modifier.height(32.dp))
 
                 BotaoPadrao(
-                    texto = textoBotaoConfirmar,
+                    texto = confirmText,
                     onClick = onConfirm,
-                    containerColor = corBotaoConfirmar,
+                    containerColor = BotaoExcluir,
                     contentColor = Branco,
                     modifier = Modifier
                         .fillMaxWidth()
