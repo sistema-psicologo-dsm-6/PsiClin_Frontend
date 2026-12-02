@@ -23,7 +23,7 @@ import edu.front.psi.clin.ui.theme.CremeCampo
 import edu.front.psi.clin.ui.theme.TextoErro
 import edu.front.psi.clin.ui.theme.VerdeClinica
 import edu.front.psi.clin.ui.viewmodel.PrincipalViewModel
-import frontpsiclinic.shared.generated.resources.*
+import psiclin_frontend.shared.generated.resources.*
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 

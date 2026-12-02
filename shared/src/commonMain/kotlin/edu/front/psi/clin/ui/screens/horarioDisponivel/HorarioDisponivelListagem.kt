@@ -25,7 +25,7 @@ import edu.front.psi.clin.security.RecursoSistema
 import edu.front.psi.clin.ui.componentes.*
 import edu.front.psi.clin.ui.theme.*
 import edu.front.psi.clin.ui.viewmodel.HorarioDisponivelViewModel
-import frontpsiclinic.shared.generated.resources.*
+import psiclin_frontend.shared.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
 
 private fun DiaSemana.siglaCurta(): String = when (this) {

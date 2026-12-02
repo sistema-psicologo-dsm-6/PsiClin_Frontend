@@ -14,7 +14,7 @@ import edu.front.psi.clin.ui.theme.TextoErro
 import edu.front.psi.clin.ui.theme.VerdeClinica
 import edu.front.psi.clin.utils.MensagemFeedbackUtils
 import org.jetbrains.compose.resources.painterResource
-import frontpsiclinic.shared.generated.resources.*
+import psiclin_frontend.shared.generated.resources.*
 
 @Composable
 fun LayoutFormularioBase(

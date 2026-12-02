@@ -25,7 +25,7 @@ import edu.front.psi.clin.ui.theme.TextoSecundario
 import edu.front.psi.clin.ui.theme.VerdeClinica
 import edu.front.psi.clin.ui.viewmodel.PacienteViewModel
 import edu.front.psi.clin.utils.formatarDataIsoParaBrasileira
-import frontpsiclinic.shared.generated.resources.*
+import psiclin_frontend.shared.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
 
 @Composable

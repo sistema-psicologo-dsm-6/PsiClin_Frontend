@@ -20,7 +20,7 @@ import edu.front.psi.clin.ui.theme.CinzaBordaPesquisa
 import edu.front.psi.clin.ui.theme.CinzaTextoPesquisa
 import edu.front.psi.clin.ui.theme.TextoPrincipal
 import org.jetbrains.compose.resources.painterResource
-import frontpsiclinic.shared.generated.resources.*
+import psiclin_frontend.shared.generated.resources.*
 @Composable
 fun BarraPesquisa(
     text: String,
