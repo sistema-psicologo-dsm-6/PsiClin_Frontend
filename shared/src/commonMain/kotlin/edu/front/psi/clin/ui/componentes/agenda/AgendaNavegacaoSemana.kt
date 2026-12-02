@@ -15,7 +15,7 @@ import edu.front.psi.clin.ui.theme.CardBordaCinza
 import edu.front.psi.clin.ui.theme.TextoPrincipal
 import edu.front.psi.clin.ui.theme.VerdeClinica
 import edu.front.psi.clin.utils.DataSimples
-import frontpsiclinic.shared.generated.resources.*
+import psiclin_frontend.shared.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
 
 @Composable

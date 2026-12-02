@@ -16,7 +16,7 @@ import edu.front.psi.clin.ui.theme.LinhaDivisoria
 import edu.front.psi.clin.ui.theme.TextoErro
 import edu.front.psi.clin.ui.theme.TextoSecundario
 import org.jetbrains.compose.resources.painterResource
-import frontpsiclinic.shared.generated.resources.*
+import psiclin_frontend.shared.generated.resources.*
 
 @Composable
 fun <T> LayoutListagemBase(

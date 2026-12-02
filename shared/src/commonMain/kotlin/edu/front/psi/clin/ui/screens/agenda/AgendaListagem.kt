@@ -26,10 +26,10 @@ import edu.front.psi.clin.utils.criarDiasDaSemana
 import edu.front.psi.clin.utils.formatarDataHoraIsoParaBrasileira
 import edu.front.psi.clin.utils.obterPrimeiraSegundaDoMes
 import edu.front.psi.clin.utils.tituloSemanaAgenda
-import frontpsiclinic.shared.generated.resources.Res
-import frontpsiclinic.shared.generated.resources.add
-import frontpsiclinic.shared.generated.resources.delete_24px
-import frontpsiclinic.shared.generated.resources.edit_square_24px
+import psiclin_frontend.shared.generated.resources.Res
+import psiclin_frontend.shared.generated.resources.add
+import psiclin_frontend.shared.generated.resources.delete_24px
+import psiclin_frontend.shared.generated.resources.edit_square_24px
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus

@@ -18,7 +18,7 @@ import edu.front.psi.clin.model.enums.AgendaStatus
 import edu.front.psi.clin.utils.dataIsoParte
 import edu.front.psi.clin.utils.horaCurtaIsoParte
 import edu.front.psi.clin.utils.toMinutos
-import frontpsiclinic.shared.generated.resources.*
+import psiclin_frontend.shared.generated.resources.*
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch

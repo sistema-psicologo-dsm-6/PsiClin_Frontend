@@ -16,7 +16,7 @@ import edu.front.psi.clin.ui.viewmodel.EvolucaoClinicaViewModel
 import edu.front.psi.clin.utils.formatarDataHoraIsoParaBrasileira
 import edu.front.psi.clin.utils.formatarDataIsoParaBrasileira
 import org.jetbrains.compose.resources.painterResource
-import frontpsiclinic.shared.generated.resources.*
+import psiclin_frontend.shared.generated.resources.*
 
 @Composable
 fun EvolucaoClinicaListagem(
