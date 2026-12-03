@@ -31,6 +31,21 @@ class PrincipalViewModel(private val scope: CoroutineScope) : ViewModel() {
     var erroLogin by mutableStateOf<String?>(null)
         private set
 
+    var registrando by mutableStateOf(false)
+        private set
+
+    var erroRegistro by mutableStateOf<String?>(null)
+        private set
+
+    var registroConcluido by mutableStateOf(false)
+        private set
+
+    var verificandoCadastro by mutableStateOf(false)
+        private set
+
+    var administradorExiste by mutableStateOf(false)
+        private set
+
     val role: String?
         get() = SessionManager.role
 
@@ -114,6 +129,68 @@ class PrincipalViewModel(private val scope: CoroutineScope) : ViewModel() {
         SessionManager.encerrarSessao()
         autenticado = false
         erroLogin = null
+        erroRegistro = null
+        registroConcluido = false
         definirRotaRaiz(Route.Login)
+    }
+
+    fun registrar(email: String, senha: String) {
+        if (registrando) return
+
+        viewModelScope.launch {
+            registrando = true
+            erroRegistro = null
+            try {
+                val resposta = authAPI.registrar(email.trim(), senha)
+                registroConcluido = true
+                mostrarNotificacao("Registro concluído com sucesso. Você pode fazer login agora.")
+            } catch (e: Exception) {
+                erroRegistro = e.message ?: "Não foi possível completar o registro. Tente novamente."
+            } finally {
+                registrando = false
+            }
+        }
+    }
+
+    fun registrar(nome: String, cpf: String, email: String, telefone: String, senha: String) {
+        if (registrando) return
+
+        viewModelScope.launch {
+            registrando = true
+            erroRegistro = null
+            registroConcluido = false
+            try {
+                authAPI.signup(
+                    nome = nome.trim(),
+                    cpf = cpf.filter { it.isDigit() },
+                    email = email.trim(),
+                    telefone = telefone.filter { it.isDigit() },
+                    senha = senha
+                )
+                registroConcluido = true
+                erroLogin = "Conta criada com sucesso. Faça login para continuar."
+            } catch (e: Exception) {
+                erroRegistro = e.message ?: "Não foi possível concluir o registro. Tente novamente."
+            } finally {
+                registrando = false
+            }
+        }
+    }
+
+    fun verificarCadastro() {
+        if (verificandoCadastro) return
+
+        viewModelScope.launch {
+            verificandoCadastro = true
+            erroRegistro = null
+            try {
+                administradorExiste = authAPI.verificarAdministrador()
+            } catch (e: Exception) {
+                administradorExiste = false
+                erroRegistro = e.message ?: "Não foi possível verificar se o cadastro está disponível."
+            } finally {
+                verificandoCadastro = false
+            }
+        }
     }
 }

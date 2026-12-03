@@ -35,6 +35,7 @@ internal suspend fun HttpResponse.lancarErroSeNecessario() {
                 "Sua sessão expirou. Faça login novamente."
         }
         403 -> "Você não tem permissão para realizar esta ação."
+        409 -> "Não é possível criar este usuário porque já existe um administrador cadastrado. Entre em contato com o administrador para solicitar o gerenciamento do seu perfil no sistema."
         else -> detalheApi.takeIf { it != MENSAGEM_ERRO_PADRAO } ?: MENSAGEM_ERRO_PADRAO
     }
 

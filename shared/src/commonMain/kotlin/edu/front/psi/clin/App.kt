@@ -68,10 +68,25 @@ fun App() {
 
     if (!principalVm.autenticado) {
         var telaAuth by remember { mutableStateOf<Route>(Route.Login) }
+        LaunchedEffect(telaAuth) {
+            if (telaAuth == Route.Registro) {
+                principalVm.verificarCadastro()
+            }
+        }
+        LaunchedEffect(principalVm.registroConcluido) {
+            if (principalVm.registroConcluido) {
+                telaAuth = Route.Login
+            }
+        }
         PsiClinTheme {
             when (telaAuth) {
                 Route.Registro -> RegistroScreen(
-                    onNavigate = { rota -> telaAuth = rota }
+                    onNavigate = { rota -> telaAuth = rota },
+                    onRegistrar = principalVm::registrar,
+                    isLoading = principalVm.registrando,
+                    errorMessage = principalVm.erroRegistro,
+                    administradorExiste = principalVm.administradorExiste,
+                    verificandoCadastro = principalVm.verificandoCadastro
                 )
                 else -> LoginScreen(
                     onNavigate = { rota ->
