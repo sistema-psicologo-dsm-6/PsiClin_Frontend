@@ -77,15 +77,11 @@ kotlin {
             implementation(libs.bundles.navigation3)
             implementation(libs.kotlinx.serialization.core)
             implementation(libs.kotlinx.datetime)
-            implementation("org.jetbrains.compose.material:material-icons-extended:1.7.3")
-            implementation(libs.bundles.navigation3)
-            implementation(libs.kotlinx.serialization.core)
-            implementation(libs.kotlinx.datetime)
-            implementation("io.ktor:ktor-client-core:3.0.3")
-            implementation("io.ktor:ktor-client-content-negotiation:3.0.3")
-            implementation("io.ktor:ktor-serialization-kotlinx-json:3.0.3")
-            implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
-
+            implementation(libs.compose.material.icons.extended)
+            implementation(libs.kotlinx.serialization.json)
+            implementation(libs.ktor.client.core)
+            implementation(libs.ktor.client.content)
+            implementation(libs.ktor.serialization.json)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
